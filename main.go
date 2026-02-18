@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -41,8 +42,9 @@ func (c *Client) do(method, path string, body interface{}) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	// Bearer token auth
-	req.Header.Set("Authorization", "Bearer "+c.APIKey)
+	// Basic auth: username "api", password = API key
+	auth := base64.StdEncoding.EncodeToString([]byte("api:"+c.APIKey))
+	req.Header.Set("Authorization", "Basic "+auth)
 	if body != nil {
 		req.Header.Set("Content-Type", "application/json")
 	}
